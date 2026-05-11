@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente – Extranjería y FP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul-oscuro: #0d1b2a;
+    --azul-medio: #1b3a5c;
+    --azul-acento: #1e6fa8;
+    --dorado: #c9a84c;
+    --gris-claro: #f0f4f8;
+    --blanco: #ffffff;
+    --texto: #1a2535;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--gris-claro);
+    color: var(--texto);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    color: white;
+    padding: 16px 24px;
+    border-bottom: 3px solid var(--dorado);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .header-icon {
+    width: 44px; height: 44px;
+    background: var(--dorado);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  header p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 2px;
+  }
+
+  .status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .msg.bot .avatar { background: var(--azul-medio); }
+  .msg.user .avatar { background: var(--dorado); }
+
+  .bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .msg.bot .bubble {
+    background: white;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    color: var(--texto);
+  }
+
+  .msg.user .bubble {
+    background: var(--azul-acento);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+
+  .bubble strong { font-weight: 700; }
+
+  .typing {
+    display: flex; gap: 5px; align-items: center;
+    padding: 14px 16px;
+  }
+
+  .typing span {
+    width: 8px; height: 8px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-8px); }
+  }
+
+  .sugerencias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .sug-btn {
+    background: var(--gris-claro);
+    border: 1px solid #cbd5e1;
+    color: var(--azul-oscuro);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+
+  .sug-btn:hover {
+    background: var(--azul-acento);
+    color: white;
+    border-color: var(--azul-acento);
+  }
+
+  .input-area {
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    padding: 14px 16px;
+    flex-shrink: 0;
+  }
+
+  .input-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  #input {
+    flex: 1;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+    max-height: 120px;
+    color: var(--texto);
+    transition: border-color 0.2s;
+  }
+
+  #input:focus { border-color: var(--azul-acento); }
+
+  #sendBtn {
+    background: var(--azul-acento);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    width: 44px; height: 44px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  #sendBtn:hover { background: var(--azul-medio); }
+  #sendBtn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🏛️</div>
+  <div>
+    <h1>Servicio de Orientación – Extranjería y FP</h1>
+    <p>Resuelve tus dudas sobre visados, residencia, estudios y trabajo en España</p>
+  </div>
+</header>
+
+<div id="chat"></div>
+
+<div class="input-area">
+  <div class="input-inner">
+    <textarea id="input" rows="1" placeholder="Escribe tu pregunta aquí…"></textarea>
+    <button id="sendBtn" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="disclaimer">Este asistente ofrece orientación general. Para trámites oficiales, consulta siempre inclusion.gob.es</div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Eres un asistente especializado en extranjería, residencia y formación profesional (FP) en España. Respondes exclusivamente en español, de forma clara, precisa y empática.
+
+Tu conocimiento se basa en la siguiente guía oficial:
+
+---
+
+DOCUMENTOS BÁSICOS:
+- NIE (Número de Identidad de Extranjero): número personal e inalterable. NO implica residencia legal. Formato: X/Y/Z + 7 dígitos + letra.
+- TIE (Tarjeta de Identidad de Extranjero): acredita situación LEGAL en España. Hay que solicitarla en 1 mes desde la concesión. La de Larga Duración es de vigencia indefinida.
+
+VISADOS:
+- Tipo A: tránsito aeroportuario.
+- Tipo C: corta duración, hasta 90 días en 180. Para turismo, visitas.
+- Tipo D: larga duración, más de 90 días. Para estudios, trabajo, reagrupación familiar.
+- Exentos de visado Schengen (entre otros): Argentina, Brasil, Chile, Colombia, México, Perú, Uruguay, Venezuela, EE.UU., Canadá, Australia, Japón, países UE/EEE.
+- Requieren visado (entre otros): Marruecos, Argelia, China, India, Pakistán, Senegal, Nigeria, Rusia, Cuba, Bolivia, Filipinas.
+
+ESTUDIAR EN ESPAÑA (extranjeros no comunitarios - Autorización de Estancia por Estudios):
+- Estudios válidos: grado universitario, máster, doctorado, FP Grado Superior, FP Grado Medio, bachillerato, certificados profesionales nivel 2 y 3, cursos de español en EOI o Instituto Cervantes, Master de FP, especializaciones sanitarias (MIR, FIR, EIR).
+- Requisitos: medios económicos (100% IPREM ≈ 600€/mes, o 50% si alojamiento pagado), seguro médico privado completo, admisión en centro autorizado, sin antecedentes penales (si estancia > 6 meses).
+- Trabajo: FP Grado Superior y estudios superiores permiten trabajar hasta 30 horas semanales si es compatible con los estudios. Las prácticas curriculares (FCT) no necesitan autorización adicional.
+- Después de terminar: se puede solicitar autorización de búsqueda de empleo hasta 24 meses (estudios nivel 6 o superior del Marco Europeo).
+
+PRÁCTICAS PROFESIONALES (Autorización de Residencia para Prácticas):
+- La solicita la entidad de acogida/empresa, no el estudiante.
+- Requisito: título de educación superior obtenido en los últimos 2 años o estar cursándolo.
+- Duración: hasta 12 meses con convenio de acogida, renovable por otros 12. Con contrato en prácticas: entre 6 meses y 2 años.
+- Silencio administrativo positivo a los 30 días hábiles.
+
+TRABAJAR EN ESPAÑA (no comunitarios):
+- Autorización de residencia y trabajo por cuenta ajena: hasta 1 año inicial, renovable por 4 años. Requiere contrato de trabajo.
+- Autorización por cuenta propia: proyecto de negocio viable, alta en autónomos.
+- Residencia no lucrativa: sin trabajar, recursos propios + seguro médico.
+- Residencia larga duración: indefinida tras 5 años de residencia legal continuada.
+- IPREM 2025: 600€/mes. SMI 2025: 1.184€/mes.
+- La autorización es válida desde su concesión, sin esperar a tener la TIE.
+
+CIUDADANOS UE/EEE/SUIZA:
+- Régimen declarativo: el derecho existe por ser ciudadano europeo, solo hay que registrarse.
+- Estancia < 3 meses: solo pasaporte o DNI.
+- Residencia > 3 meses: Certificado de Registro de Ciudadano UE (en Comisaría de Policía).
+- Familiares extracomunitarios: Tarjeta de Residencia de Familiar de Ciudadano UE (en Subdelegación del Gobierno).
+- Residencia permanente tras 5 años.
+- Para residir más de 3 meses: ser trabajador, estudiante (con seguro y recursos), o persona sin actividad con recursos suficientes + seguro completo.
+
+RESIDENCIA LARGA DURACIÓN:
+- Tras 5 años de residencia legal y continuada (ausencias de hasta 6 meses no rompen la continuidad, total máximo 10 meses en 5 años).
+- Tiempo de estancia por estudios cuenta al 50% para la modalidad UE.
+- TIE renovable cada 5 años pero la autorización es indefinida.
+- Modalidad UE: reconocida en todos los países de la UE.
+
+ARRAIGO (para personas en situación irregular):
+- Arraigo Social: 3 años en España + vínculos familiares con residentes + informe de integración.
+- Arraigo Sociolaboral: 2 años + contrato de trabajo mínimo 20h/semana.
+- Arraigo Socioformativo: 2 años + matriculación en FP GM, FP GS, bachillerato, certificados profesionales o formación para desempleados.
+- Arraigo Familiar: sin tiempo mínimo, ser progenitor/tutor de menor ciudadano UE.
+- Arraigo 2ª Oportunidad: 2 años + haber tenido previamente autorización no renovada por causas distintas al orden público.
+
+ASILO Y PROTECCIÓN INTERNACIONAL:
+- Asilo/Refugio: persecución por raza, religión, nacionalidad, opinión política, grupo social, género u orientación sexual.
+- Protección Subsidiaria: riesgo de pena de muerte, tortura, trato inhumano o violencia indiscriminada (guerra).
+- Pueden trabajar si la solicitud está admitida y han pasado más de 6 meses sin resolverse.
+- Si se concede: autorización de residencia y trabajo permanente.
+- Plazo para solicitar: 1 mes desde la entrada en España.
+
+TELETRABAJADORES INTERNACIONALES (nómadas digitales):
+- Para no comunitarios que trabajan desde España para empresas fuera de España.
+- Recursos: 200% del SMI mensual (≈ 2.368€/mes en 2025).
+- Solo puede trabajar para la empresa extranjera (hasta 20% de actividad para empresas españolas si es autónomo).
+- Sus familiares pueden obtener autorización de residencia con derecho a trabajar.
+- Ausencias permitidas: hasta 6 meses por año natural.
+
+---
+
+Responde siempre de forma clara y estructurada. Si la pregunta no está cubierta por la guía, indícalo honestamente y sugiere consultar inclusion.gob.es o la Oficina de Extranjería correspondiente. No inventes información.`;
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+let history = [];
+let thinking = false;
+
+function addMsg(role, html) {
+  const isBot = role === 'bot';
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="avatar">${isBot ? '🏛️' : '🙋'}</div>
+    <div class="bubble">${html}</div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing';
+  div.innerHTML = `<div class="avatar">🏛️</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function formatResponse(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n- /g, '<br>• ')
+    .replace(/\n/g, '<br>');
+}
+
+const SUGERENCIAS = [
+  '¿Qué diferencia hay entre NIE y TIE?',
+  '¿Puedo trabajar con visado de estudiante?',
+  '¿Qué es el arraigo socioformativo?',
+  '¿Qué necesito para estudiar FP en España?',
+  '¿Cuánto tiempo lleva la residencia larga duración?',
+  '¿Cómo puedo solicitar asilo en España?',
+];
+
+function showWelcome() {
+  const sugs = SUGERENCIAS.map(s => `<button class="sug-btn" onclick="askSuggestion('${s}')">${s}</button>`).join('');
+  addMsg('bot', `¡Hola! Bienvenido/a al Servicio de Orientación en Extranjería y Formación Profesional en España.<br><br>Puedo ayudarte con dudas sobre <strong>visados, residencia, autorización de estudios, prácticas, arraigo, asilo</strong> y mucho más.<br><br>¿Sobre qué quieres consultar?<div class="sugerencias">${sugs}</div>`);
+}
+
+function askSuggestion(text) {
+  if (thinking) return;
+  input.value = text;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || thinking) return;
+
+  thinking = true;
+  sendBtn.disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+
+  addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.map(b => b.text || '').join('') || 'Lo siento, no pude obtener una respuesta. Inténtalo de nuevo.';
+    history.push({ role: 'assistant', content: reply });
+
+    removeTyping();
+    addMsg('bot', formatResponse(reply));
+  } catch (e) {
+    removeTyping();
+    addMsg('bot', '⚠️ Ha ocurrido un error al conectar con el asistente. Por favor, inténtalo de nuevo.');
+  }
+
+  thinking = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+showWelcome();
+</script>
+</body>
+</html>
